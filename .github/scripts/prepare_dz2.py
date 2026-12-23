@@ -399,6 +399,7 @@ package ru.csu.iit.master2026.oot.hw02orderflow.infra;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import java.time.Clock;
