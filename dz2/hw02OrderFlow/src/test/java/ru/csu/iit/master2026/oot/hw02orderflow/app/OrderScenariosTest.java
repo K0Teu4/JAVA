@@ -11,6 +11,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -24,7 +25,8 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final List<OrderEvent> events = new ArrayList<>();
+    private final PayOrder payOrder = new PayOrder(infra.orders(), events::add);
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
@@ -54,7 +56,8 @@ class OrderScenariosTest {
 
         cancelOrder.cancel(order.id());
 
+        assertThat(events).containsExactly(new OrderPaid(order));
         assertThat(infra.notifier.events).containsExactly(
-                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+                "placed ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
     }
 }
