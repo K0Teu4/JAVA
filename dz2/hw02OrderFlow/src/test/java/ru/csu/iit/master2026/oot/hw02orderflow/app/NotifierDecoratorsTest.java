@@ -31,17 +31,21 @@ class NotifierDecoratorsTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test void throttlingNotifierОграничиваетКлиентаИВсегдаПропускаетОтмену() {
+    @Test void throttlingNotifierОграничиваетКлиентаИВсегдаУчитываетОтмену() {
         RecordingNotifier recording = new RecordingNotifier();
         ThrottlingNotifier throttled = new ThrottlingNotifier(recording, TestClocks.DEC_10, 2);
-        Order order = order("c-1");
-        throttled.orderPlaced(order);
-        throttled.orderPaid(order);
-        throttled.orderShipped(order);
-        throttled.orderCancelled(order, Money.ZERO);
-        assertThat(throttled.dropped()).isEqualTo(1);
-        assertThat(recording.events).containsExactly("placed ORD-1", "paid ORD-1",
-                "cancelled ORD-1 refund 0.00 руб.");
+        Order firstCustomer = order("c-1");
+        throttled.orderPlaced(firstCustomer);
+        throttled.orderCancelled(firstCustomer, Money.ZERO);
+        throttled.orderPaid(firstCustomer);
+        throttled.orderShipped(firstCustomer);
+
+        Order secondCustomer = order("c-2");
+        throttled.orderPlaced(secondCustomer);
+
+        assertThat(throttled.dropped()).isEqualTo(2);
+        assertThat(recording.events).containsExactly("placed ORD-1", "cancelled ORD-1 refund 0.00 руб.",
+                "placed ORD-1");
     }
 
     @Test void неудачнаяОтправкаНеУчитываетсяВЛимите() {
