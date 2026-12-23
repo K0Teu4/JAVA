@@ -35,7 +35,7 @@ public class ReturnReminder {
             } else if (overdue == 0) {
                 text = "Сегодня последний день: верните «" + rental.item() + "».";
             } else if (overdue > 0) {
-                long fine = Math.min(Math.multiplyExact(rental.dailyFineKopecks(), overdue), rental.depositKopecks());
+                long fine = Math.min(rental.dailyFineKopecks() * overdue, rental.depositKopecks());
                 text = "Просрочка " + overdue + " дн. по «" + rental.item() + "»: штраф "
                         + "%d.%02d руб.".formatted(fine / 100, fine % 100);
                 if (fine == rental.depositKopecks()) text += " Залог удержан полностью.";
