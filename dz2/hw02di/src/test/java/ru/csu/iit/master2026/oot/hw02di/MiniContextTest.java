@@ -108,7 +108,7 @@ class MiniContextTest {
                 .hasMessageContaining("left → right → left");
     }
 
-    @Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
     @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE)
     @interface Logged {
     }
