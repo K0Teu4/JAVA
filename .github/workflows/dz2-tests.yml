@@ -1,0 +1,26 @@
+name: Homework 2 tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dz2/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dz2/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run Homework 2 tests
+        run: mvn -B -f dz2/pom.xml clean test
