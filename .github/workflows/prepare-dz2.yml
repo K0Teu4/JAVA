@@ -52,6 +52,9 @@ jobs:
       - name: Run all Homework 2 tests
         run: mvn -B -f dz2/pom.xml test
 
+      - name: Remove Maven build output
+        run: find dz2 -type d -name target -prune -exec rm -rf {} +
+
       - name: Commit tested solution
         shell: bash
         run: |
