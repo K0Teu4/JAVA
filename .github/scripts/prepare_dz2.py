@@ -523,7 +523,7 @@ public final class RequestIdFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
         String id = req.getHeader("X-Request-Id");
-        if (id == null || id.isBlank()) id = ids.get();
+        if (id == null) id = ids.get();
         req.setAttribute("requestId", id);
         res.setHeader("X-Request-Id", id);
         chain.doFilter(request, response);
@@ -719,7 +719,7 @@ public class ReturnReminder {
             } else if (overdue == 0) {
                 text = "Сегодня последний день: верните «" + rental.item() + "».";
             } else if (overdue > 0) {
-                long fine = Math.min(Math.multiplyExact(rental.dailyFineKopecks(), overdue), rental.depositKopecks());
+                long fine = Math.min(rental.dailyFineKopecks() * overdue, rental.depositKopecks());
                 text = "Просрочка " + overdue + " дн. по «" + rental.item() + "»: штраф "
                         + "%d.%02d руб.".formatted(fine / 100, fine % 100);
                 if (fine == rental.depositKopecks()) text += " Залог удержан полностью.";
