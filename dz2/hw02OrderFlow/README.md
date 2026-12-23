@@ -1,12 +1,21 @@
-# hw02OrderFlow. Стартовый код ДЗ2, задачи 1, 2, 3 и 5
+# hw02OrderFlow — задачи 1, 2, 3 и 5
 
-Копия конечного состояния `class06OrderFlow` (пакет переименован в `hw02orderflow`), в зависимостях добавлен
-`spring-context`. Условие — в [hw02/README.md](../hw02/README.md), варианты задачи 5 —
-в [hw02/VARIANTS.md](../hw02/VARIANTS.md).
+Модуль содержит реализацию OrderFlow для ДЗ2.
 
-## Запуск
+## Реализовано
 
-```shell
-./mvnw -pl hw02OrderFlow test                      # все тесты
-docker compose run --rm --build hw02orderflow      # app.Main
-```
+- Адаптер SmsNotifier для внешнего SMS-шлюза и декоратор RetryingNotifier для повторной отправки при временной ошибке.
+- Spring-конфигурация config.OrderFlowConfig: общее хранилище, часы, нотификатор, сценарии и отчёты.
+- Порт OrderEvents, событие OrderPaid, Spring-адаптер публикации и подписчик уведомлений.
+- Индивидуальная часть A6 — ThrottlingNotifier с ограничением частоты уведомлений по клиенту.
+- Индивидуальная часть Б1 — цепочка PromoValidCheck, TrustedCustomerCheck и MaxTotalCheck.
+
+## Основные пакеты
+
+- app — сценарии, порты, события, декораторы и проверки заказа.
+- config — конфигурация Spring.
+- domain — модель заказа и предметные типы.
+- infra — адаптеры и инфраструктурные реализации.
+- vendor.sms — неизменяемый учебный интерфейс SMS-шлюза.
+
+[Описание ДЗ2](../README.md)
