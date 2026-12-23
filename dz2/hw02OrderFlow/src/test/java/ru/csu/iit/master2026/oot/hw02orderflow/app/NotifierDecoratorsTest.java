@@ -44,6 +44,26 @@ class NotifierDecoratorsTest {
                 "cancelled ORD-1 refund 0.00 руб.");
     }
 
+    @Test void неудачнаяОтправкаНеУчитываетсяВЛимите() {
+        AtomicInteger delivered = new AtomicInteger();
+        Notifier inner = new Notifier() {
+            public void orderPlaced(Order order) { throw new NotificationFailedException("temporary"); }
+            public void orderPaid(Order order) { delivered.incrementAndGet(); }
+            public void orderShipped(Order order) { delivered.incrementAndGet(); }
+            public void orderCancelled(Order order, Money refund) { delivered.incrementAndGet(); }
+        };
+        ThrottlingNotifier throttled = new ThrottlingNotifier(inner, TestClocks.DEC_10, 1);
+        Order order = order("c-1");
+
+        assertThatThrownBy(() -> throttled.orderPlaced(order))
+                .isInstanceOf(NotificationFailedException.class);
+        throttled.orderPaid(order);
+        throttled.orderShipped(order);
+
+        assertThat(delivered).hasValue(1);
+        assertThat(throttled.dropped()).isEqualTo(1);
+    }
+
     @Test void trustedCustomerПропускаетПроверкуЛимита() {
         Customer trusted = new Customer(new CustomerId("c-1"), "Анна",
                 new Email("anna@example.ru"), "+79000000001");
