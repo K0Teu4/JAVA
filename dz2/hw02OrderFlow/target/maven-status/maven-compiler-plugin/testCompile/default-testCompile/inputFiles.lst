@@ -1,0 +1,14 @@
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/CompositeNotifierTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/NotifierDecoratorsTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/OrderScenariosTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/PlaceOrderMockitoTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/PlaceOrderTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/RecordingNotifier.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/SalesReportTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/TestClocks.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/TestInfrastructure.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/domain/DeliveryTariffTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/domain/MoneyTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/domain/OrderTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/domain/ValueObjectsTest.java
+/home/runner/work/JAVA/JAVA/dz2/hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/vendor/sms/SmsGatewayClientTest.java

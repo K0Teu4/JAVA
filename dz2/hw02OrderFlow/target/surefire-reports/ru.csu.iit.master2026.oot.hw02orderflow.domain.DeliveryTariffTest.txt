@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ru.csu.iit.master2026.oot.hw02orderflow.domain.DeliveryTariffTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ru.csu.iit.master2026.oot.hw02orderflow.domain.DeliveryTariffTest
