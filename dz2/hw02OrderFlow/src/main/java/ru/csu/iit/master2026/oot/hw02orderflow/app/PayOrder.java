@@ -15,13 +15,6 @@ public final class PayOrder {
         this.events = Objects.requireNonNull(events);
     }
 
-    /** Совместимость с ранними тестами; основной контракт использует порт OrderEvents. */
-    public PayOrder(OrderRepository orders, Notifier notifier) {
-        this(orders, event -> {
-            if (event instanceof OrderPaid paid) notifier.orderPaid(paid.order());
-        });
-    }
-
     public void pay(OrderId id, Money amount) {
         Order order = orders.find(id)
                 .orElseThrow(() -> new IllegalArgumentException("Заказ не найден " + id));
