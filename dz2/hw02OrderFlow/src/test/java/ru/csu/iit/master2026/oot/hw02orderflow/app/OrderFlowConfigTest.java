@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
-import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderFlowConfig;
+import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
 
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicReference;
