@@ -1,12 +1,7 @@
-# hw02di. Стартовый код ДЗ2, дополнительное задание
+# hw02di — дополнительное задание MiniContext
 
-Каркас своего контейнера: аннотации `@Bean` и `@Prototype`, интерфейс `BeanPostProcessor` готовы,
-методы `MiniContext` бросают `UnsupportedOperationException("TODO")`. Условие — в [hw02/README.md](../hw02/README.md).
+Модуль содержит исходный каркас необязательного задания по реализации собственного DI-контейнера.
 
-## Запуск
+Реализация MiniContext не входит в обязательные задачи ДЗ2 и в текущем решении не выполнена. Тест MiniContextExampleTest остаётся отключённым.
 
-```shell
-./mvnw -pl hw02di test
-```
-
-`MiniContextExampleTest` выключен (`@Disabled`) — снимите, когда появится реализация.
+[Описание ДЗ2](../README.md)
