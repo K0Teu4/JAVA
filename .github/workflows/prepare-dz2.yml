@@ -1,0 +1,66 @@
+name: Prepare and test Homework 2
+
+on:
+  push:
+    branches: [dz2-solution]
+    paths:
+      - ".github/workflows/prepare-dz2.yml"
+      - ".github/scripts/prepare_dz2.py"
+      - "dz2/**"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout student repository
+        uses: actions/checkout@v4
+        with:
+          ref: dz2-solution
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout instructor starter code
+        uses: actions/checkout@v4
+        with:
+          repository: Alexandr-Dolgov/csu-iit-masters-oot-2026
+          ref: hw02
+          path: .course
+
+      - name: Copy starter modules and assignment
+        shell: bash
+        run: |
+          mkdir -p dz2
+          cp -R .course/hw02OrderFlow dz2/
+          cp -R .course/hw02web dz2/
+          cp -R .course/hw02legacy dz2/
+          cp -R .course/hw02di dz2/
+          cp .course/hw02/README.md dz2/ASSIGNMENT.md
+          cp .course/hw02/VARIANTS.md dz2/VARIANTS.md
+
+      - name: Apply implementation
+        run: python .github/scripts/prepare_dz2.py
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run all Homework 2 tests
+        run: mvn -B -f dz2/pom.xml test
+
+      - name: Commit tested solution
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dz2
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Complete OOT homework 2"
+            git push origin dz2-solution
+          fi
