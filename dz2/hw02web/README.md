@@ -1,11 +1,15 @@
-# hw02web. Стартовый код ДЗ2, задача 4
+# hw02web — задача 4
 
-Сервлет заказов `OrdersServlet` (`GET /orders/{id}`). Servlet API подключён как `provided` — его даёт контейнер
-сервлетов; в тестах запрос и ответ — `MockHttpServletRequest` и `MockHttpServletResponse` из `spring-test`,
-цепочка — `MockFilterChain`. Пример — `OrdersServletTest`. Условие — в [hw02/README.md](../hw02/README.md).
+Модуль содержит Servlet-фильтры и цепочку обработки запросов.
 
-## Запуск
+## Реализовано
 
-```shell
-./mvnw -pl hw02web test
-```
+- RequestIdFilter — получение или генерация X-Request-Id.
+- ApiKeyFilter — проверка X-Api-Key и ответ 401 при отсутствии или неверном ключе.
+- RateLimitFilter — ограничение числа запросов на API-ключ в пределах календарной минуты.
+- AccessLogFilter — журналирование времени, метода, пути, статуса и идентификатора запроса; при исключении фиксируется статус 500.
+- SimpleFilterChain — последовательный вызов фильтров и сервлета с защитой от повторного вызова после сервлета.
+
+Тесты используют MockHttpServletRequest и MockHttpServletResponse из spring-test; запуск сервера не требуется.
+
+[Описание ДЗ2](../README.md)
