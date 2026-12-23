@@ -53,7 +53,7 @@ public final class ThrottlingNotifier implements Notifier {
 
         // Учитываем уведомление только после успешной доставки внутреннему получателю.
         action.run();
-        history.addLast(now);
+        history.addLast(clock.instant());
     }
 
     @Override
