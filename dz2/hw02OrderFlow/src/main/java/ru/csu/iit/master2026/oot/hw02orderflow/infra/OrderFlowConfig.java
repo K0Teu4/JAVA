@@ -3,6 +3,7 @@ package ru.csu.iit.master2026.oot.hw02orderflow.infra;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import java.time.Clock;
@@ -23,9 +24,9 @@ public class OrderFlowConfig {
     @Bean public OrderPaidNotifier orderPaidNotifier(Notifier notifier) {
         return new OrderPaidNotifier(notifier);
     }
-    @Bean public PromoValidCheck promoValidCheck(Clock clock) { return new PromoValidCheck(clock); }
-    @Bean public TrustedCustomerCheck trustedCustomerCheck() { return new TrustedCustomerCheck(Set.of()); }
-    @Bean public MaxTotalCheck maxTotalCheck() { return new MaxTotalCheck(Money.rubles(1_000_000)); }
+    @Bean @Order(1) public PromoValidCheck promoValidCheck(Clock clock) { return new PromoValidCheck(clock); }
+    @Bean @Order(2) public TrustedCustomerCheck trustedCustomerCheck() { return new TrustedCustomerCheck(Set.of()); }
+    @Bean @Order(3) public MaxTotalCheck maxTotalCheck() { return new MaxTotalCheck(Money.rubles(1_000_000)); }
     @Bean public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, List<OrderCheck> checks) {
         return new PlaceOrder(orders, notifier, checks);
     }
