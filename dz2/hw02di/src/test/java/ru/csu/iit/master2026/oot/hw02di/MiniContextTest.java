@@ -108,11 +108,6 @@ class MiniContextTest {
                 .hasMessageContaining("left → right → left");
     }
 
-    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
-    @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE)
-    @interface Logged {
-    }
-
     interface PriceService {
         int price(String sku);
     }
@@ -193,5 +188,45 @@ class MiniContextTest {
         assertThatThrownBy(() -> new MiniContext(FirstConfig.class, SecondConfig.class))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Повторяется имя бина: duplicate");
+    }
+}
+
+class MiniContextLoggingPostProcessorTest {
+
+    interface Greeting {
+        String greet(String name);
+    }
+
+    @Logged
+    static class GreetingService implements Greeting {
+        @Override
+        public String greet(String name) {
+            return "Hello, " + name;
+        }
+    }
+
+    static class LoggingConfig {
+        @Bean
+        LoggingPostProcessor loggingPostProcessor() {
+            return new LoggingPostProcessor();
+        }
+
+        @Bean
+        GreetingService greetingService() {
+            return new GreetingService();
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void loggedБинЗаменяетсяJdkПроксиИНаходитсяПоИнтерфейсу() {
+        MiniContext context = new MiniContext(LoggingConfig.class);
+
+        assertThat(context.getBean(Greeting.class).greet("Dmitry"))
+                .isEqualTo("Hello, Dmitry");
+        assertThat(context.getBean(LoggingPostProcessor.class).log())
+                .containsExactly("greet(Dmitry)");
+        assertThatThrownBy(() -> context.getBean(GreetingService.class))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Нет бина типа GreetingService");
     }
 }
