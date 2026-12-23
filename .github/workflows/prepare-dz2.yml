@@ -50,7 +50,7 @@ jobs:
           cache: maven
 
       - name: Run all Homework 2 tests
-        run: mvn -B -f dz2/pom.xml test
+        run: mvn -B -f dz2/pom.xml clean test
 
       - name: Remove Maven build output
         run: find dz2 -type d -name target -prune -exec rm -rf {} +
