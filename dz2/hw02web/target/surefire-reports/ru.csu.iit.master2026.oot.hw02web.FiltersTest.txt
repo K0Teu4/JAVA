@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: ru.csu.iit.master2026.oot.hw02web.FiltersTest
--------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in ru.csu.iit.master2026.oot.hw02web.FiltersTest

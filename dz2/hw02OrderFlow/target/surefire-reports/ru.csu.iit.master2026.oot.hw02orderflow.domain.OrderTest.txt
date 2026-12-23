@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderTest
--------------------------------------------------------------------------------
-Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderTest
