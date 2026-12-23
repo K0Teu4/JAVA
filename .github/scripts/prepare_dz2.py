@@ -591,7 +591,7 @@ public final class RateLimitFilter implements Filter {
             LocalDateTime next = minute.plusMinutes(1);
             long millis = Duration.between(now, next).toMillis();
             long seconds = Math.max(0, (millis + 999) / 1000);
-            res.setStatus(HttpServletResponse.SC_TOO_MANY_REQUESTS);
+            res.setStatus(429);
             res.setHeader("Retry-After", Long.toString(seconds));
             return;
         }
@@ -817,6 +817,173 @@ class ReturnReminderTest {
         verifyNoMoreInteractions(mailer);
     }
 }
+""")
+
+
+# Focused tests for the newly implemented homework requirements.
+write(ROOT, "hw02OrderFlow/src/test/java/ru/csu/iit/master2026/oot/hw02orderflow/app/NotifierDecoratorsTest.java", """\
+package ru.csu.iit.master2026.oot.hw02orderflow.app;
+
+import org.junit.jupiter.api.Test;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import static org.assertj.core.api.Assertions.*;
+
+class NotifierDecoratorsTest {
+    private Order order(String customerId) {
+        Customer customer = new Customer(new CustomerId(customerId), "Анна",
+                new Email("anna@example.ru"), "+79000000001");
+        return Order.builder().customer(customer).item("Товар", 1, Money.rubles(100))
+                .delivery(new CourierDelivery()).build(new OrderId("ORD-1"));
+    }
+
+    @Test void retryingNotifierПовторяетТолькоВременныеОшибки() {
+        AtomicInteger calls = new AtomicInteger();
+        Notifier flaky = new Notifier() {
+            public void orderPlaced(Order order) {
+                if (calls.incrementAndGet() < 3) throw new NotificationFailedException("timeout");
+            }
+            public void orderPaid(Order order) { }
+            public void orderShipped(Order order) { }
+            public void orderCancelled(Order order, Money refund) { }
+        };
+        new RetryingNotifier(flaky, 3).orderPlaced(order("c-1"));
+        assertThat(calls).hasValue(3);
+        assertThatThrownBy(() -> new RetryingNotifier(flaky, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test void throttlingNotifierОграничиваетКлиентаИВсегдаПропускаетОтмену() {
+        RecordingNotifier recording = new RecordingNotifier();
+        ThrottlingNotifier throttled = new ThrottlingNotifier(recording, TestClocks.DEC_10, 2);
+        Order order = order("c-1");
+        throttled.orderPlaced(order);
+        throttled.orderPaid(order);
+        throttled.orderShipped(order);
+        throttled.orderCancelled(order, Money.ZERO);
+        assertThat(throttled.dropped()).isEqualTo(1);
+        assertThat(recording.events).containsExactly("placed ORD-1", "paid ORD-1",
+                "cancelled ORD-1 refund 0.00 руб.");
+    }
+
+    @Test void trustedCustomerПропускаетПроверкуЛимита() {
+        Customer trusted = new Customer(new CustomerId("c-1"), "Анна",
+                new Email("anna@example.ru"), "+79000000001");
+        Customer other = new Customer(new CustomerId("c-2"), "Борис",
+                new Email("boris@example.ru"), "+79000000002");
+        var orders = new InMemoryOrderRepository();
+        RecordingNotifier notifier = new RecordingNotifier();
+        var checks = java.util.List.<OrderCheck>of(
+                new PromoValidCheck(TestClocks.DEC_10),
+                new TrustedCustomerCheck(Set.of(trusted.id())),
+                new MaxTotalCheck(Money.rubles(50_000)));
+        PlaceOrder place = new PlaceOrder(orders, notifier, checks);
+        Order accepted = place.place(Order.builder().customer(trusted)
+                .item("Ноутбук", 1, Money.rubles(64_990)).delivery(new ExpressDelivery()));
+        assertThat(accepted.total()).isGreaterThan(Money.rubles(50_000));
+        assertThatThrownBy(() -> place.place(Order.builder().customer(other)
+                .item("Ноутбук", 1, Money.rubles(64_990)).delivery(new ExpressDelivery())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("больше лимита");
+        assertThat(orders.findAll()).hasSize(1);
+    }
+
+    @Test void payOrderПубликуетСобытиеЧерезПорт() {
+        var orders = new InMemoryOrderRepository();
+        Order order = order("c-1");
+        orders.save(order);
+        java.util.List<OrderEvent> events = new java.util.ArrayList<>();
+        new PayOrder(orders, events::add).pay(order.id(), order.total());
+        assertThat(events).containsExactly(new OrderPaid(order));
+    }
+}
+""")
+
+write(ROOT, "hw02web/src/test/java/ru/csu/iit/master2026/oot/hw02web/FiltersTest.java", """\
+package ru.csu.iit.master2026.oot.hw02web;
+
+import jakarta.servlet.Filter;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import static org.assertj.core.api.Assertions.*;
+
+class FiltersTest {
+    private Clock clock() {
+        return Clock.fixed(Instant.parse("2026-12-10T05:00:45Z"), ZoneId.of("Asia/Yekaterinburg"));
+    }
+
+    @Test void requestIdAccessLogAndRateLimitWorkTogether() throws Exception {
+        OrdersServlet servlet = new OrdersServlet(Map.of("ORD-1", "ORD-1 PAID"));
+        List<String> logs = new ArrayList<>();
+        RateLimitFilter rateLimit = new RateLimitFilter(clock(), 1);
+        List<Filter> filters = List.of(new AccessLogFilter(clock(), logs::add),
+                new RequestIdFilter(() -> "req-7"), new ApiKeyFilter(Set.of("secret")), rateLimit);
+
+        MockHttpServletRequest first = new MockHttpServletRequest("GET", "/orders/ORD-1");
+        first.addHeader("X-Api-Key", "secret");
+        MockHttpServletResponse firstResponse = new MockHttpServletResponse();
+        new SimpleFilterChain(filters, servlet).doFilter(first, firstResponse);
+        assertThat(firstResponse.getStatus()).isEqualTo(200);
+        assertThat(firstResponse.getHeader("X-Request-Id")).isEqualTo("req-7");
+        assertThat(logs).containsExactly("10:00:45 GET /orders/ORD-1 200 req-7");
+
+        MockHttpServletRequest second = new MockHttpServletRequest("GET", "/orders/ORD-1");
+        second.addHeader("X-Api-Key", "secret");
+        MockHttpServletResponse secondResponse = new MockHttpServletResponse();
+        new SimpleFilterChain(filters, servlet).doFilter(second, secondResponse);
+        assertThat(secondResponse.getStatus()).isEqualTo(429);
+        assertThat(secondResponse.getHeader("Retry-After")).isEqualTo("15");
+        assertThat(logs.get(1)).isEqualTo("10:00:45 GET /orders/ORD-1 429 req-7");
+    }
+
+    @Test void invalidApiKeyStopsTheChain() throws Exception {
+        OrdersServlet servlet = new OrdersServlet(Map.of("ORD-1", "ORD-1 PAID"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new SimpleFilterChain(List.of(new ApiKeyFilter(Set.of("secret"))), servlet)
+                .doFilter(new MockHttpServletRequest("GET", "/orders/ORD-1"), response);
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentAsString()).isEqualTo("Нужен ключ API");
+    }
+
+    @Test void simpleChainCannotInvokeServletTwice() throws Exception {
+        OrdersServlet servlet = new OrdersServlet(Map.of("ORD-1", "ORD-1 PAID"));
+        SimpleFilterChain chain = new SimpleFilterChain(List.of(), servlet);
+        chain.doFilter(new MockHttpServletRequest("GET", "/orders/ORD-1"), new MockHttpServletResponse());
+        assertThatThrownBy(() -> chain.doFilter(new MockHttpServletRequest("GET", "/orders/ORD-1"),
+                new MockHttpServletResponse())).isInstanceOf(IllegalStateException.class);
+    }
+}
+""")
+
+write(ROOT, "README.md", """\
+# Домашняя работа 2 — ООП
+
+Решение расположено в папке dz2 репозитория JAVA, рядом с dz1.
+
+Вариант 6: часть А — ThrottlingNotifier, часть Б — цепочка проверок заказа (PromoValidCheck, TrustedCustomerCheck, MaxTotalCheck).
+
+## Состав
+- hw02OrderFlow — SMS-адаптер, декоратор повторов, Spring-конфигурация, события оплаты, ограничитель уведомлений и цепочка проверок.
+- hw02web — четыре Servlet-фильтра и одноразовая SimpleFilterChain.
+- hw02legacy — внедрение зависимостей в ReturnReminder, тестовые двойники и расширение JUnit FixedClock.
+- hw02di — исходный каркас необязательного дополнительного задания.
+
+## Проверка
+Из корня репозитория:
+
+    mvn -f dz2/pom.xml test
+
+Требуется JDK 21 и Maven. Тесты используют фиксированные часы, не зависят от даты запуска и не обращаются к реальной почте, SMS-шлюзу или базе данных.
 """)
 
 # Keep the assignment statement and variant table alongside the implementation.
