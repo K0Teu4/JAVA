@@ -3,7 +3,7 @@ package ru.csu.iit.master2026.oot.hw02orderflow.app;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
-import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderFlowConfig;
+import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
 import java.util.List;
 import static ru.csu.iit.master2026.oot.hw02orderflow.domain.Money.rubles;
 
