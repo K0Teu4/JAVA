@@ -39,6 +39,9 @@ write(ROOT, "pom.xml", """\
     <module>hw02legacy</module>
     <module>hw02di</module>
   </modules>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+  </plugin></plugins></build>
 </project>
 """)
 
@@ -70,7 +73,8 @@ public final class SmsNotifier implements Notifier {
     }
 
     private void send(Order order, String text) {
-        String phone = order.customer().phone().replaceFirst("^\\\\+", "");
+        String phone = order.customer().phone();
+        if (phone.startsWith("+")) phone = phone.substring(1);
         if (text.length() > SmsMessage.MAX_LENGTH) {
             text = text.substring(0, SmsMessage.MAX_LENGTH - 3) + "...";
         }
